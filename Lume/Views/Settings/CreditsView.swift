@@ -45,9 +45,9 @@
                     }
                 }
             } header: {
-                Text("Lume")
+                Text("Avery 2")
             } footer: {
-                Text("Lume is free, open-source software, licensed under the GNU Affero General Public License v3.")
+                Text("Avery 2 is based on Lume and licensed under the GNU Affero General Public License v3.")
             }
         }
 

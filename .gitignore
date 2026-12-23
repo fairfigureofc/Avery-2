@@ -28,3 +28,16 @@ lefthook-local.yml
 
 # Local planning notes, never committed
 /docs/
+
+# Local Avery provisioning and provider exports
+*.avery
+*.m3u
+*.m3u8
+*.xmltv
+*.xml.gz
+AveryProvisioning/
+*.key
+*.p12
+*.mobileprovision
+credentials*.json
+secrets*.json

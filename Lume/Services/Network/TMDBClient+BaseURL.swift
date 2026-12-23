@@ -12,5 +12,5 @@ nonisolated extension TMDBClient {
         #endif
     }
 
-    private static let productionBaseURL = "https://api.themoviedb.org/3"
+    static let productionBaseURL = "https://api.themoviedb.org/3"
 }

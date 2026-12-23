@@ -1,3 +1,25 @@
+# Avery 2
+
+Avery 2 is an AGPL-3.0 fork of [Lume](https://github.com/bilipp/Lume). The iOS app can import M3U playlists and XMLTV guides from Avery. The original app keeps its own data and stays installed.
+
+## Use Avery on the same iPhone
+
+Sign both apps with the same Apple team and App ID prefix. Open Avery once and unlock the phone. In Avery 2, open **Add Playlist → Import from Avery**.
+
+- **Use saved providers** reads Avery’s saved providers on this phone. Select a provider to validate its M3U playlist and add its guide. Repeat for each provider. Importing the same playlist URL again updates the supplied guide. A changed URL creates a separate playlist.
+- **Check GitHub for updates** reads Avery’s saved GitHub Contents API address, read-only token and decryption key. This requires a published encrypted v1 provider file and read access to its repository. Configure these in Avery’s provider update settings. Only the GitHub API receives the token. No private repository address is bundled.
+- **TMDB** uses Avery’s saved API key or read token when the client starts. Relaunch Avery 2 after changing it in Avery. The two apps share Keychain access on iOS. Never upload credentials, provisioning files or provider links.
+
+Imported sources use Lume’s normal playlist storage and guide refresh. Leave sync off to keep them local. The importer skips providers that lack an M3U link and excludes adult-labelled M3U entries before indexing.
+
+## Build Avery 2
+
+Clone [LumeEngine](https://github.com/bilipp/LumeEngine), [LumeRecorder](https://github.com/bilipp/LumeRecorder) and [LumeCloud](https://github.com/bilipp/LumeCloud) beside this checkout. Open `Lume.xcodeproj` and use the **Avery 2** scheme with the **Sideload** configuration for iOS. Select the signing team used by Avery for the app and extensions. The app needs Keychain access to Avery’s original group and its own widget App Group. The upstream Debug and Release configurations also require iCloud provisioning.
+
+Run `make format`, `make lint` and `make test` with SwiftFormat, SwiftLint and Xcode installed. The standalone checks use fixtures and a fake transport. The full Xcode suite also needs the playback packages below.
+
+## Upstream Lume documentation
+
 <div align="center">
 
 <img src=".github/assets/readme/lume-banner.webp" alt="Lume" width="640">

@@ -125,8 +125,8 @@ nonisolated enum CreditsInfo {
     // MARK: - Lume
 
     static let licenseName = "GNU AGPL v3"
-    static let sourceCode = "https://github.com/bilipp/Lume"
-    static let licenseURLString = "https://github.com/bilipp/Lume/blob/main/LICENSE"
+    static let sourceCode = "https://github.com/fairfigureofc/Avery-2"
+    static let licenseURLString = "https://github.com/fairfigureofc/Avery-2/blob/main/LICENSE"
 
     static var sourceCodeURL: URL? {
         URL(string: sourceCode)

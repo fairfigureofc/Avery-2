@@ -5,9 +5,8 @@
 //  Lightweight read-only client for The Movie Database (TMDB).
 //  Used to power the "Trending" section on the home screen.
 //
-//  The v4 read access token lives in the git-ignored `.env` file and is
-//  injected into Info.plist at build time by Scripts/inject-env.sh — it is
-//  never committed to source control.
+//  On iOS the original Avery Keychain credential takes priority for TMDB.
+//  Builds without it can still use the upstream environment configuration.
 //
 
 import Foundation
@@ -72,6 +71,9 @@ nonisolated struct TMDBClient {
     }
 
     static func tokenFromBundle() -> String? {
+        #if os(iOS)
+        if configuredBaseURL == productionBaseURL, let saved = AveryVault.string("tmdb") { return saved }
+        #endif
         let raw = Bundle.main.object(forInfoDictionaryKey: "TMDBAccessToken") as? String
         return raw?.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -222,6 +224,7 @@ nonisolated struct TMDBClient {
     /// Returns the TMDB id of the best (first) search match for a movie title.
     /// Used by the content indexer for titles whose provider supplies no id.
     func searchMovieID(query: String, year: Int? = nil) async throws -> Int? {
+        guard !AveryLabels.isAdult(query) else { return nil }
         var path = "/search/movie?query=\(Self.encodedQuery(query))&include_adult=false"
         if let year {
             path += "&primary_release_year=\(year)"
@@ -232,6 +235,7 @@ nonisolated struct TMDBClient {
 
     /// Returns the TMDB id of the best (first) search match for a TV series.
     func searchTVID(query: String, year: Int? = nil) async throws -> Int? {
+        guard !AveryLabels.isAdult(query) else { return nil }
         var path = "/search/tv?query=\(Self.encodedQuery(query))&include_adult=false"
         if let year {
             path += "&first_air_date_year=\(year)"
@@ -263,7 +267,7 @@ nonisolated struct TMDBClient {
         guard let url = URL(string: baseURL + localizedPath) else { throw TMDBError.invalidURL }
 
         var request = URLRequest(url: url)
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        AveryTMDB.authorize(&request, token: token)
         request.setValue("application/json", forHTTPHeaderField: "accept")
 
         let (data, response) = try await session.data(for: request)

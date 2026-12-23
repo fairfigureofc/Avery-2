@@ -129,6 +129,12 @@ struct LoginView: View {
                         .pickerStyle(.segmented)
                     }
 
+                    #if os(iOS)
+                    AveryImportSection(isLoading: $isLoading) {
+                        if isModal { dismiss() }
+                    }
+                    #endif
+
                     switch sourceType {
                     case .xtream:
                         XtreamLoginSection(name: $name, serverURL: $serverURL, username: $username, password: $password)

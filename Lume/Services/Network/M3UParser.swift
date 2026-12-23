@@ -239,10 +239,13 @@ nonisolated enum M3UParser {
                 pendingGroup = nil
             }
 
+            // Exclude flagged entries before any guide, search or metadata indexing.
+            guard pendingInfo?.adult != true, !AveryLabels.isAdult(pendingGroup) else { return nil }
             guard let info = pendingInfo else {
                 // Plain (non-extended) m3u: a bare URL with no metadata.
                 guard looksLikeURL(line) else { return nil }
                 let fallbackName = URL(string: line)?.deletingPathExtension().lastPathComponent ?? line
+                guard !AveryLabels.isAdult(fallbackName) else { return nil }
                 return M3UEntry(name: fallbackName, url: line, tvgId: nil, logo: nil, group: pendingGroup, type: nil)
             }
 
@@ -268,6 +271,7 @@ nonisolated enum M3UParser {
     // MARK: - #EXTINF parsing
 
     nonisolated struct ExtInf {
+        var adult = false
         var name: String
         var tvgId: String?
         var tvgName: String?
@@ -303,7 +307,11 @@ nonisolated enum M3UParser {
         let recIsFlag = rec.map(CatchupType.isEnableFlag) ?? false
         let recDays = recIsFlag ? nil : rec.flatMap { Int($0) }
 
+        let flag = attributes["is-adult"] ?? attributes["is_adult"] ?? attributes["adult"] ?? ""
+        let adult = CatchupType.isEnableFlag(flag) || AveryLabels.isAdult(name)
+            || AveryLabels.isAdult(attributes["group-title"]) || AveryLabels.isAdult(attributes["tvg-name"])
         return ExtInf(
+            adult: adult,
             name: name,
             tvgId: nonEmpty(attributes["tvg-id"]),
             tvgName: nonEmpty(attributes["tvg-name"]),
